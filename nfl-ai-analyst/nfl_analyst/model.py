@@ -7,7 +7,10 @@ only uses games played before it (no look-ahead):
    multiplier and a 1/3 reversion to the mean between seasons). Gives the
    expected point margin: Elo difference / 25.
 2. Points rating per team: exponentially weighted points scored and allowed.
-   Gives the expected score of each team, so the projected total.
+   Gives the expected score of each team, so the projected total. Raw totals
+   swing too much (actual totals move only ~0.55 points per point of raw
+   difference), so the total is pulled 45% of the way back to the league
+   average.
 
 The final margin blends both, then subtracts a fixed penalty for each star
 the injury report or roster says will miss the game (see availability.py).
@@ -39,6 +42,9 @@ LEAGUE_POINTS_START = 22.0
 MARGIN_SD = 13.5
 TOTAL_SD = 13.0
 ELO_WEIGHT = 0.5  # share of the Elo margin in the blended margin (see backtest)
+TOTAL_SHRINK = (
+    0.55  # share of the raw total's distance from the league average kept (fit 2015-2022)
+)
 
 # Points of margin lost per missing star. Fitted by least squares on the
 # model's errors in 2013-2022 and checked on 2023-2025 (see README).
@@ -89,6 +95,7 @@ class Prediction:
     home_absence_penalty: float = 0.0
     away_absence_penalty: float = 0.0
     availability: GameAvailability | None = None
+    league_total: float = 2 * LEAGUE_POINTS_START
 
     @property
     def away_win_prob(self) -> float:
@@ -155,6 +162,8 @@ class Ratings:
             - home_penalty
             + away_penalty
         )
+        league_total = 2 * self.league_points
+        total = league_total + TOTAL_SHRINK * (home_points + away_points - league_total)
         return Prediction(
             game_id=game["game_id"],
             season=int(game["season"]),
@@ -166,15 +175,16 @@ class Ratings:
             away_elo=away_elo,
             elo_margin=elo_margin,
             points_margin=points_margin,
-            home_points=home_points,
-            away_points=away_points,
+            home_points=(total + margin) / 2,
+            away_points=(total - margin) / 2,
             margin=margin,
-            total=home_points + away_points,
+            total=total,
             home_win_prob=normal_cdf(margin / MARGIN_SD),
             elo_home_win_prob=elo_prob,
             home_absence_penalty=home_penalty,
             away_absence_penalty=away_penalty,
             availability=availability or None,
+            league_total=league_total,
         )
 
     # -- update after a game is played ---------------------------------------

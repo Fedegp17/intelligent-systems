@@ -15,7 +15,7 @@ Predicciones de partidos de NFL con un modelo sencillo, más el reporte oficial 
 Dos ratings por equipo que se actualizan partido por partido, en orden, desde 2010:
 
 1. **Elo** (estilo FiveThirtyEight): ventaja de local, ajuste por margen de victoria y regreso de 1/3 a la media entre temporadas. La diferencia de Elo entre 25 da el margen esperado.
-2. **Puntos:** promedio exponencial de puntos anotados y permitidos (el último partido pesa 10%). Da los puntos esperados de cada equipo y, sumados, el total.
+2. **Puntos:** promedio exponencial de puntos anotados y permitidos (el último partido pesa 10%). Da los puntos esperados de cada equipo y, sumados, el total. Ese total crudo exagera: en la práctica el total real solo se mueve 0.55 puntos por cada punto que el modelo se aleja del promedio de la liga, así que el total se acerca 45% al promedio (ajustado con 2015–2022).
 
 El margen final promedia ambos (50/50, el mejor peso en 2015–2022) y luego resta un castigo por cada estrella que no va a jugar. La probabilidad de ganar sale de una distribución normal del margen con desviación de 13.5 puntos.
 
@@ -35,12 +35,12 @@ Castigo por jugador ausente, en puntos de margen: **QB 2.0, estrella ofensiva 1.
 
 Cada predicción usa solo partidos jugados antes de ella, así que la validación no hace trampa. Resultados en 2023–2025 (855 partidos):
 
-| Métrica | Sin bajas | Con bajas | Línea de cierre del mercado |
-|---|---|---|---|
-| Aciertos de ganador | 64.8% | 66.8% | |
-| Brier score | 0.221 | 0.217 | |
-| Error medio del margen | 10.20 pts | 10.08 pts | 9.79 pts |
-| Error medio del total | 10.62 pts | 10.62 pts | 10.12 pts |
+| Métrica | Modelo original | Con bajas | Con bajas y total ajustado | Línea de cierre del mercado |
+|---|---|---|---|---|
+| Aciertos de ganador | 64.8% | 66.8% | 66.8% | |
+| Brier score | 0.221 | 0.217 | 0.217 | |
+| Error medio del margen | 10.20 pts | 10.08 pts | 10.08 pts | 9.79 pts |
+| Error medio del total | 10.62 pts | 10.62 pts | 10.42 pts | 10.12 pts |
 
 El mercado sigue siendo más preciso: sabe de lesiones de jugadores que no son estrellas, del clima y de noticias de último momento.
 

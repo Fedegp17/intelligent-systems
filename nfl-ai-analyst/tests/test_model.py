@@ -189,3 +189,24 @@ def test_stars_come_only_from_previous_games():
     kc = result["b"]["KC"]
     assert [s.name for s in kc.stars] == ["qb1", "wr1"]
     assert kc.qb_out and not kc.missing("OFF")
+
+
+def test_total_is_pulled_toward_league_average():
+    ratings = model.Ratings()
+    ratings.points = {
+        "KC": model.TeamPoints(scored=32, allowed=28),
+        "BAL": model.TeamPoints(scored=30, allowed=26),
+    }
+    game = {
+        "game_id": "g",
+        "season": 2024,
+        "week": 1,
+        "home_team": "KC",
+        "away_team": "BAL",
+        "location": "Neutral",
+    }
+    p = ratings.predict(game)
+    raw = (32 + 26 - 22) + (30 + 28 - 22)
+    assert p.total == pytest.approx(44 + model.TOTAL_SHRINK * (raw - 44))
+    assert p.home_points + p.away_points == pytest.approx(p.total)
+    assert p.home_points - p.away_points == pytest.approx(p.margin)
