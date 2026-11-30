@@ -181,7 +181,7 @@ def _mark_absences(
             if status is None:
                 star.absent, star.reason = True, "Ya no está en el roster"
             elif status not in PRESENT_ROSTER:
-                label = {"RES": "Lista de lesionados (IR)", "CUT": "Liberado"}.get(status, status)
+                label = {"RES": "Lista de lesionados (IR)", "CUT": "Fuera del roster activo"}.get(status, status)
                 star.absent, star.reason = True, label
 
 
